@@ -1,0 +1,15 @@
+.env
+IMPLEMENTATION_REPORT.md
+__pycache__/
+*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+data/
+reports/
