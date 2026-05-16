@@ -1,0 +1,68 @@
+# SOCF generic config adapted to locally available model paths.
+system:
+  system_prompt: "You are a helpful and logical assistant."
+
+ltm:
+  fact_top_k: 10
+  fact_retrieval_threshold: 0.4
+  enable_temporal_filter: true
+  enable_key_expansion: true
+
+models:
+  embedding:
+    path: /home/jovyan/zhaoguangxiang-data-zzzc/model/BAAI/bge-m3
+    device: "cuda:3"
+    fp16: true
+
+  reranker:
+    path: /home/jovyan/zhaoguangxiang-data-zzzc/model/BAAI/bge-reranker-v2-m3
+    device: "cuda:3"
+    max_length: 8192
+    batch_size: 16
+    compile: false
+
+  generator:
+    type: "vllm_api"
+    api_base: "http://localhost:8000/v1"
+    api_key: "EMPTY"
+    model_name: "qwen2.5-7b-instruct"
+    max_tokens: 4096
+    temperature: 0.7
+    top_p: 0.9
+
+  auxiliary:
+    enabled: false
+
+  heavy_auxiliary:
+    enabled: true
+    api_base: "http://localhost:8000/v1"
+    api_key: "EMPTY"
+    model_name: "qwen2.5-7b-instruct"
+    max_tokens: 12288
+    temperature: 0.3
+    top_p: 0.9
+
+routing:
+  faiss_top_k: 20
+  embedding_dim: 1024
+  faiss_device: "cuda:3"
+  rerank_threshold: 8.0
+  kw_penalty: 0.0
+  kw_base_bonus: 1.0
+  kw_incremental_bonus: 0.5
+  kw_noise_threshold: 0.40
+  recency_max_bonus: 1.0
+
+context:
+  max_path_tokens: 16384
+  raw_tail_count: 4
+  tiktoken_model: "gpt-4o"
+  supplemental_evidence_max_nodes: 5
+  supplemental_evidence_max_tokens: 4096
+
+metadata:
+  summary_max_tokens: 4096
+  fact_extraction_max_tokens: 12288
+
+logging:
+  level: INFO

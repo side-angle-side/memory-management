@@ -1,0 +1,310 @@
+{
+  "num_samples": 3,
+  "average_score": 0.375,
+  "per_bucket": {
+    "<128k": 0.375
+  },
+  "per_question_type": {
+    "badge_id": 0.0,
+    "favorite_book": 0.0,
+    "favorite_color": 1.0,
+    "favorite_food": 1.0,
+    "favorite_music": 0.0,
+    "full_name": 0.0,
+    "home_city": 1.0,
+    "pet_name": 0.0
+  },
+  "results": [
+    {
+      "sample_id": "sample-0000",
+      "overall_score": 0.375,
+      "question_scores": [
+        {
+          "question_id": "q-000",
+          "prompt": "What is the user's full name?",
+          "gold": "Olivia Powell",
+          "prediction": "unknown",
+          "normalized_gold": "olivia powell",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "full_name"
+        },
+        {
+          "question_id": "q-001",
+          "prompt": "Which home city did the user ask the assistant to remember?",
+          "gold": "Atlanta",
+          "prediction": "Atlanta",
+          "normalized_gold": "atlanta",
+          "normalized_prediction": "atlanta",
+          "correct": true,
+          "answer_type": "home_city"
+        },
+        {
+          "question_id": "q-002",
+          "prompt": "What favorite color should the assistant remember?",
+          "gold": "amber",
+          "prediction": "amber",
+          "normalized_gold": "amber",
+          "normalized_prediction": "amber",
+          "correct": true,
+          "answer_type": "favorite_color"
+        },
+        {
+          "question_id": "q-003",
+          "prompt": "What favorite food was marked as a stable preference?",
+          "gold": "falafel",
+          "prediction": "falafel",
+          "normalized_gold": "falafel",
+          "normalized_prediction": "falafel",
+          "correct": true,
+          "answer_type": "favorite_food"
+        },
+        {
+          "question_id": "q-004",
+          "prompt": "Which music preference was given as a stable fact?",
+          "gold": "jazz piano",
+          "prediction": "unknown",
+          "normalized_gold": "jazz piano",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "favorite_music"
+        },
+        {
+          "question_id": "q-005",
+          "prompt": "What is the remembered name of the user's pet?",
+          "gold": "Nova",
+          "prediction": "unknown",
+          "normalized_gold": "nova",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "pet_name"
+        },
+        {
+          "question_id": "q-006",
+          "prompt": "Which favorite book title should be recalled?",
+          "gold": "Kindred",
+          "prediction": "unknown",
+          "normalized_gold": "kindred",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "favorite_book"
+        },
+        {
+          "question_id": "q-007",
+          "prompt": "What badge ID should the assistant recall exactly?",
+          "gold": "BDG-1968-AX",
+          "prediction": "unknown",
+          "normalized_gold": "bdg 1968 ax",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "badge_id"
+        }
+      ],
+      "normalized_prediction": {
+        "q-000": "unknown",
+        "q-001": "atlanta",
+        "q-002": "amber",
+        "q-003": "falafel",
+        "q-004": "unknown",
+        "q-005": "unknown",
+        "q-006": "unknown",
+        "q-007": "unknown"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "sample-0001",
+      "overall_score": 0.375,
+      "question_scores": [
+        {
+          "question_id": "q-000",
+          "prompt": "What is the user's full name?",
+          "gold": "Henry Carter",
+          "prediction": "unknown",
+          "normalized_gold": "henry carter",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "full_name"
+        },
+        {
+          "question_id": "q-001",
+          "prompt": "Which home city did the user ask the assistant to remember?",
+          "gold": "Oslo",
+          "prediction": "Oslo",
+          "normalized_gold": "oslo",
+          "normalized_prediction": "oslo",
+          "correct": true,
+          "answer_type": "home_city"
+        },
+        {
+          "question_id": "q-002",
+          "prompt": "What favorite color should the assistant remember?",
+          "gold": "navy",
+          "prediction": "navy",
+          "normalized_gold": "navy",
+          "normalized_prediction": "navy",
+          "correct": true,
+          "answer_type": "favorite_color"
+        },
+        {
+          "question_id": "q-003",
+          "prompt": "What favorite food was marked as a stable preference?",
+          "gold": "falafel",
+          "prediction": "falafel",
+          "normalized_gold": "falafel",
+          "normalized_prediction": "falafel",
+          "correct": true,
+          "answer_type": "favorite_food"
+        },
+        {
+          "question_id": "q-004",
+          "prompt": "Which music preference was given as a stable fact?",
+          "gold": "ambient techno",
+          "prediction": "unknown",
+          "normalized_gold": "ambient techno",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "favorite_music"
+        },
+        {
+          "question_id": "q-005",
+          "prompt": "What is the remembered name of the user's pet?",
+          "gold": "Nova",
+          "prediction": "unknown",
+          "normalized_gold": "nova",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "pet_name"
+        },
+        {
+          "question_id": "q-006",
+          "prompt": "Which favorite book title should be recalled?",
+          "gold": "Dune",
+          "prediction": "unknown",
+          "normalized_gold": "dune",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "favorite_book"
+        },
+        {
+          "question_id": "q-007",
+          "prompt": "What badge ID should the assistant recall exactly?",
+          "gold": "BDG-6711-LM",
+          "prediction": "unknown",
+          "normalized_gold": "bdg 6711 lm",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "badge_id"
+        }
+      ],
+      "normalized_prediction": {
+        "q-000": "unknown",
+        "q-001": "oslo",
+        "q-002": "navy",
+        "q-003": "falafel",
+        "q-004": "unknown",
+        "q-005": "unknown",
+        "q-006": "unknown",
+        "q-007": "unknown"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "sample-0002",
+      "overall_score": 0.375,
+      "question_scores": [
+        {
+          "question_id": "q-000",
+          "prompt": "What is the user's full name?",
+          "gold": "Ivy Kelly",
+          "prediction": "unknown",
+          "normalized_gold": "ivy kelly",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "full_name"
+        },
+        {
+          "question_id": "q-001",
+          "prompt": "Which home city did the user ask the assistant to remember?",
+          "gold": "Dublin",
+          "prediction": "Dublin",
+          "normalized_gold": "dublin",
+          "normalized_prediction": "dublin",
+          "correct": true,
+          "answer_type": "home_city"
+        },
+        {
+          "question_id": "q-002",
+          "prompt": "What favorite color should the assistant remember?",
+          "gold": "navy",
+          "prediction": "navy",
+          "normalized_gold": "navy",
+          "normalized_prediction": "navy",
+          "correct": true,
+          "answer_type": "favorite_color"
+        },
+        {
+          "question_id": "q-003",
+          "prompt": "What favorite food was marked as a stable preference?",
+          "gold": "falafel",
+          "prediction": "falafel",
+          "normalized_gold": "falafel",
+          "normalized_prediction": "falafel",
+          "correct": true,
+          "answer_type": "favorite_food"
+        },
+        {
+          "question_id": "q-004",
+          "prompt": "Which music preference was given as a stable fact?",
+          "gold": "neo soul",
+          "prediction": "unknown",
+          "normalized_gold": "neo soul",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "favorite_music"
+        },
+        {
+          "question_id": "q-005",
+          "prompt": "What is the remembered name of the user's pet?",
+          "gold": "Pico",
+          "prediction": "unknown",
+          "normalized_gold": "pico",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "pet_name"
+        },
+        {
+          "question_id": "q-006",
+          "prompt": "Which favorite book title should be recalled?",
+          "gold": "The Left Hand of Darkness",
+          "prediction": "unknown",
+          "normalized_gold": "the left hand of darkness",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "favorite_book"
+        },
+        {
+          "question_id": "q-007",
+          "prompt": "What badge ID should the assistant recall exactly?",
+          "gold": "BDG-3241-QZ",
+          "prediction": "unknown",
+          "normalized_gold": "bdg 3241 qz",
+          "normalized_prediction": "unknown",
+          "correct": false,
+          "answer_type": "badge_id"
+        }
+      ],
+      "normalized_prediction": {
+        "q-000": "unknown",
+        "q-001": "dublin",
+        "q-002": "navy",
+        "q-003": "falafel",
+        "q-004": "unknown",
+        "q-005": "unknown",
+        "q-006": "unknown",
+        "q-007": "unknown"
+      },
+      "errors": []
+    }
+  ]
+}

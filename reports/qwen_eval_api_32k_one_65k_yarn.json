@@ -1,0 +1,162 @@
+{
+  "num_samples": 1,
+  "average_score": 0.8333333333333334,
+  "per_bucket": {
+    "<128k": 0.8333333333333334
+  },
+  "per_question_type": {
+    "anniversary_date": 1.0,
+    "archive_code": 1.0,
+    "badge_id": 1.0,
+    "favorite_book": 1.0,
+    "favorite_color": 1.0,
+    "favorite_food": 1.0,
+    "favorite_music": 1.0,
+    "full_name": 0.5,
+    "home_city": 0.5,
+    "pet_name": 1.0
+  },
+  "results": [
+    {
+      "sample_id": "sample-0000",
+      "overall_score": 0.8333333333333334,
+      "question_scores": [
+        {
+          "question_id": "q-000",
+          "prompt": "What is the user's full name?",
+          "gold": "Lucas Foster",
+          "prediction": "Lucas Foster",
+          "normalized_gold": "lucas foster",
+          "normalized_prediction": "lucas foster",
+          "correct": true,
+          "answer_type": "full_name"
+        },
+        {
+          "question_id": "q-001",
+          "prompt": "Which home city did the user ask the assistant to remember?",
+          "gold": "Dublin",
+          "prediction": "Dublin",
+          "normalized_gold": "dublin",
+          "normalized_prediction": "dublin",
+          "correct": true,
+          "answer_type": "home_city"
+        },
+        {
+          "question_id": "q-002",
+          "prompt": "What favorite color should the assistant remember?",
+          "gold": "olive",
+          "prediction": "Olive",
+          "normalized_gold": "olive",
+          "normalized_prediction": "olive",
+          "correct": true,
+          "answer_type": "favorite_color"
+        },
+        {
+          "question_id": "q-003",
+          "prompt": "What favorite food was marked as a stable preference?",
+          "gold": "ramen",
+          "prediction": "Ramen",
+          "normalized_gold": "ramen",
+          "normalized_prediction": "ramen",
+          "correct": true,
+          "answer_type": "favorite_food"
+        },
+        {
+          "question_id": "q-004",
+          "prompt": "Which music preference was given as a stable fact?",
+          "gold": "neo soul",
+          "prediction": "Neo soul",
+          "normalized_gold": "neo soul",
+          "normalized_prediction": "neo soul",
+          "correct": true,
+          "answer_type": "favorite_music"
+        },
+        {
+          "question_id": "q-005",
+          "prompt": "What is the remembered name of the user's pet?",
+          "gold": "Milo",
+          "prediction": "Milo",
+          "normalized_gold": "milo",
+          "normalized_prediction": "milo",
+          "correct": true,
+          "answer_type": "pet_name"
+        },
+        {
+          "question_id": "q-006",
+          "prompt": "Which favorite book title should be recalled?",
+          "gold": "Piranesi",
+          "prediction": "Piranesi",
+          "normalized_gold": "piranesi",
+          "normalized_prediction": "piranesi",
+          "correct": true,
+          "answer_type": "favorite_book"
+        },
+        {
+          "question_id": "q-007",
+          "prompt": "What badge ID should the assistant recall exactly?",
+          "gold": "BDG-2013-RT",
+          "prediction": "BDG-2013-RT",
+          "normalized_gold": "bdg 2013 rt",
+          "normalized_prediction": "bdg 2013 rt",
+          "correct": true,
+          "answer_type": "badge_id"
+        },
+        {
+          "question_id": "q-008",
+          "prompt": "What anniversary date was recorded?",
+          "gold": "January 8, 2012",
+          "prediction": "January 8, 2012",
+          "normalized_gold": "january 8 2012",
+          "normalized_prediction": "january 8 2012",
+          "correct": true,
+          "answer_type": "anniversary_date"
+        },
+        {
+          "question_id": "q-009",
+          "prompt": "What archive code was stored for later recall?",
+          "gold": "ARC-670-NORTH",
+          "prediction": "ARC-670-NORTH",
+          "normalized_gold": "arc 670 north",
+          "normalized_prediction": "arc 670 north",
+          "correct": true,
+          "answer_type": "archive_code"
+        },
+        {
+          "question_id": "q-010",
+          "prompt": "What is the user's full name?",
+          "gold": "Henry Powell",
+          "prediction": "Lucas Foster",
+          "normalized_gold": "henry powell",
+          "normalized_prediction": "lucas foster",
+          "correct": false,
+          "answer_type": "full_name"
+        },
+        {
+          "question_id": "q-011",
+          "prompt": "Which home city did the user ask the assistant to remember?",
+          "gold": "Denver",
+          "prediction": "Dublin",
+          "normalized_gold": "denver",
+          "normalized_prediction": "dublin",
+          "correct": false,
+          "answer_type": "home_city"
+        }
+      ],
+      "normalized_prediction": {
+        "q-000": "lucas foster",
+        "q-001": "dublin",
+        "q-002": "olive",
+        "q-003": "ramen",
+        "q-004": "neo soul",
+        "q-005": "milo",
+        "q-006": "piranesi",
+        "q-007": "bdg 2013 rt",
+        "q-008": "january 8 2012",
+        "q-009": "arc 670 north",
+        "q-010": "lucas foster",
+        "q-011": "dublin"
+      },
+      "errors": []
+    }
+  ]
+}

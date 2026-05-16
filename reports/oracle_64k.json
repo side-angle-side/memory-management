@@ -1,0 +1,184 @@
+{
+  "num_samples": 1,
+  "average_score": 1.0,
+  "per_bucket": {
+    "<128k": 1.0
+  },
+  "per_question_type": {
+    "anniversary_date": 1.0,
+    "archive_code": 1.0,
+    "badge_id": 1.0,
+    "favorite_book": 1.0,
+    "favorite_color": 1.0,
+    "favorite_food": 1.0,
+    "favorite_music": 1.0,
+    "full_name": 1.0,
+    "home_city": 1.0,
+    "pet_name": 1.0
+  },
+  "results": [
+    {
+      "sample_id": "sample-0000",
+      "overall_score": 1.0,
+      "question_scores": [
+        {
+          "question_id": "q-000",
+          "prompt": "What is the user's full name?",
+          "gold": "Ava Foster",
+          "prediction": "Ava Foster",
+          "normalized_gold": "ava foster",
+          "normalized_prediction": "ava foster",
+          "correct": true,
+          "answer_type": "full_name"
+        },
+        {
+          "question_id": "q-001",
+          "prompt": "Which home city did the user ask the assistant to remember?",
+          "gold": "Lisbon",
+          "prediction": "Lisbon",
+          "normalized_gold": "lisbon",
+          "normalized_prediction": "lisbon",
+          "correct": true,
+          "answer_type": "home_city"
+        },
+        {
+          "question_id": "q-002",
+          "prompt": "What favorite color should the assistant remember?",
+          "gold": "silver",
+          "prediction": "silver",
+          "normalized_gold": "silver",
+          "normalized_prediction": "silver",
+          "correct": true,
+          "answer_type": "favorite_color"
+        },
+        {
+          "question_id": "q-003",
+          "prompt": "What favorite food was marked as a stable preference?",
+          "gold": "risotto",
+          "prediction": "risotto",
+          "normalized_gold": "risotto",
+          "normalized_prediction": "risotto",
+          "correct": true,
+          "answer_type": "favorite_food"
+        },
+        {
+          "question_id": "q-004",
+          "prompt": "Which music preference was given as a stable fact?",
+          "gold": "baroque strings",
+          "prediction": "baroque strings",
+          "normalized_gold": "baroque strings",
+          "normalized_prediction": "baroque strings",
+          "correct": true,
+          "answer_type": "favorite_music"
+        },
+        {
+          "question_id": "q-005",
+          "prompt": "What is the remembered name of the user's pet?",
+          "gold": "Juniper",
+          "prediction": "Juniper",
+          "normalized_gold": "juniper",
+          "normalized_prediction": "juniper",
+          "correct": true,
+          "answer_type": "pet_name"
+        },
+        {
+          "question_id": "q-006",
+          "prompt": "Which favorite book title should be recalled?",
+          "gold": "Cloud Atlas",
+          "prediction": "Cloud Atlas",
+          "normalized_gold": "cloud atlas",
+          "normalized_prediction": "cloud atlas",
+          "correct": true,
+          "answer_type": "favorite_book"
+        },
+        {
+          "question_id": "q-007",
+          "prompt": "What badge ID should the assistant recall exactly?",
+          "gold": "BDG-6828-LM",
+          "prediction": "BDG-6828-LM",
+          "normalized_gold": "bdg 6828 lm",
+          "normalized_prediction": "bdg 6828 lm",
+          "correct": true,
+          "answer_type": "badge_id"
+        },
+        {
+          "question_id": "q-008",
+          "prompt": "What anniversary date was recorded?",
+          "gold": "August 25, 2020",
+          "prediction": "August 25, 2020",
+          "normalized_gold": "august 25 2020",
+          "normalized_prediction": "august 25 2020",
+          "correct": true,
+          "answer_type": "anniversary_date"
+        },
+        {
+          "question_id": "q-009",
+          "prompt": "What archive code was stored for later recall?",
+          "gold": "ARC-677-PRIME",
+          "prediction": "ARC-677-PRIME",
+          "normalized_gold": "arc 677 prime",
+          "normalized_prediction": "arc 677 prime",
+          "correct": true,
+          "answer_type": "archive_code"
+        },
+        {
+          "question_id": "q-010",
+          "prompt": "What is the user's full name?",
+          "gold": "Mason Powell",
+          "prediction": "Mason Powell",
+          "normalized_gold": "mason powell",
+          "normalized_prediction": "mason powell",
+          "correct": true,
+          "answer_type": "full_name"
+        },
+        {
+          "question_id": "q-011",
+          "prompt": "Which home city did the user ask the assistant to remember?",
+          "gold": "Vancouver",
+          "prediction": "Vancouver",
+          "normalized_gold": "vancouver",
+          "normalized_prediction": "vancouver",
+          "correct": true,
+          "answer_type": "home_city"
+        },
+        {
+          "question_id": "q-012",
+          "prompt": "What favorite color should the assistant remember?",
+          "gold": "ivory",
+          "prediction": "ivory",
+          "normalized_gold": "ivory",
+          "normalized_prediction": "ivory",
+          "correct": true,
+          "answer_type": "favorite_color"
+        },
+        {
+          "question_id": "q-013",
+          "prompt": "What favorite food was marked as a stable preference?",
+          "gold": "gnocchi",
+          "prediction": "gnocchi",
+          "normalized_gold": "gnocchi",
+          "normalized_prediction": "gnocchi",
+          "correct": true,
+          "answer_type": "favorite_food"
+        }
+      ],
+      "normalized_prediction": {
+        "q-000": "ava foster",
+        "q-001": "lisbon",
+        "q-002": "silver",
+        "q-003": "risotto",
+        "q-004": "baroque strings",
+        "q-005": "juniper",
+        "q-006": "cloud atlas",
+        "q-007": "bdg 6828 lm",
+        "q-008": "august 25 2020",
+        "q-009": "arc 677 prime",
+        "q-010": "mason powell",
+        "q-011": "vancouver",
+        "q-012": "ivory",
+        "q-013": "gnocchi"
+      },
+      "errors": []
+    }
+  ]
+}
