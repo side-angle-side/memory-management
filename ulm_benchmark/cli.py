@@ -25,6 +25,8 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument("--distractor-density", type=float, default=0.88)
     generate.add_argument("--difficulty", default="ultra")
     generate.add_argument("--seed", type=int, default=7)
+    generate.add_argument("--qa-style", choices=["final_batch", "interleaved_qa"], default="final_batch")
+    generate.add_argument("--dimensions", default="D1,D2,D3,D4,D5")
 
     evaluate = subparsers.add_parser("evaluate", help="Run a built-in baseline")
     evaluate.add_argument("--input", required=True)
@@ -52,6 +54,8 @@ def main() -> None:
             distractor_density=args.distractor_density,
             difficulty=args.difficulty,
             seed=args.seed,
+            qa_style=args.qa_style,
+            dimensions=tuple(item.strip() for item in args.dimensions.split(",") if item.strip()),
         )
         generator = BenchmarkGenerator(config)
         samples = generator.generate_dataset(args.num_samples)

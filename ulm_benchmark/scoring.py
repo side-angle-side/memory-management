@@ -42,7 +42,10 @@ def parse_predictions(response_text: str) -> dict[str, str]:
 
 
 def score_sample_response(sample: Sample, response_text: str) -> ScoreResult:
-    predictions = parse_predictions(response_text)
+    return score_sample_predictions(sample, parse_predictions(response_text))
+
+
+def score_sample_predictions(sample: Sample, predictions: dict[str, str]) -> ScoreResult:
     gold_by_id = {answer.question_id: answer.gold for answer in sample.answers}
     question_by_id = {question.id: question for question in sample.questions}
 

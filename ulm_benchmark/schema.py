@@ -28,6 +28,8 @@ class Question:
     prompt: str
     answer_type: str
     fact_ids: list[str]
+    dimension: str = "D1"
+    message_index: int | None = None
 
 
 @dataclass(slots=True)
@@ -47,6 +49,7 @@ class Metadata:
     target_tokens: int
     assistant_turns: int
     user_turns: int
+    qa_style: str = "final_batch"
 
 
 @dataclass(slots=True)

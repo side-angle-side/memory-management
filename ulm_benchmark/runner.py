@@ -66,6 +66,40 @@ class OpenAICompatibleRunner:
         response = self._post_json("/chat/completions", payload)
         return self._extract_text(response)
 
+    def run_sample_predictions(self, sample: Sample) -> dict[str, str]:
+        if sample.metadata.qa_style != "interleaved_qa":
+            return self._parse_prediction_lines(self.run_sample(sample))
+        return self.run_interleaved_sample(sample)
+
+    def run_interleaved_sample(self, sample: Sample) -> dict[str, str]:
+        question_by_message_index = {
+            question.message_index: question
+            for question in sample.questions
+            if question.message_index is not None
+        }
+        if len(question_by_message_index) != len(sample.questions):
+            raise RuntimeError("Interleaved samples require every question to have a message_index")
+
+        history = [{"role": "system", "content": self.config.system_prompt}]
+        predictions: dict[str, str] = {}
+        for index, message in enumerate(sample.messages):
+            history.append({"role": message.role, "content": message.content})
+            question = question_by_message_index.get(index)
+            if question is None:
+                continue
+            payload = {
+                "model": self.config.model,
+                "messages": history,
+                "temperature": self.config.temperature,
+                "stream": False,
+                "max_tokens": self.config.max_output_tokens,
+            }
+            response = self._post_json("/chat/completions", payload)
+            text = self._extract_text(response)
+            predictions[question.id] = self._extract_interleaved_answer(text, question.id)
+            history.append({"role": "assistant", "content": text})
+        return predictions
+
     def _build_messages(self, sample: Sample) -> list[dict[str, str]]:
         messages = [{"role": "system", "content": self.config.system_prompt}]
         for message in sample.messages[:-1]:
@@ -110,6 +144,24 @@ class OpenAICompatibleRunner:
                     parts.append(str(item.get("text", "")))
             return "\n".join(part for part in parts if part)
         raise RuntimeError(f"Unsupported response content format: {content!r}")
+
+    def _extract_interleaved_answer(self, response_text: str, question_id: str) -> str:
+        predictions = self._parse_prediction_lines(response_text)
+        if question_id in predictions:
+            return predictions[question_id]
+        return response_text.strip()
+
+    def _parse_prediction_lines(self, response_text: str) -> dict[str, str]:
+        predictions: dict[str, str] = {}
+        for raw_line in response_text.splitlines():
+            line = raw_line.strip()
+            if not line or ":" not in line:
+                continue
+            question_id, answer = line.split(":", 1)
+            question_id = question_id.strip()
+            if question_id:
+                predictions[question_id] = answer.strip()
+        return predictions
 
 
 def load_dotenv(path: str | None = None) -> None:

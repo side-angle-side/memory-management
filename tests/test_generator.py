@@ -41,6 +41,29 @@ class GeneratorTests(unittest.TestCase):
         for question in sample.questions:
             self.assertTrue(set(question.fact_ids).issubset(fact_ids))
 
+    def test_interleaved_sample_marks_question_turns_and_dimensions(self) -> None:
+        generator = BenchmarkGenerator(
+            GenerationConfig(
+                target_tokens=10000,
+                num_turns=40,
+                num_facts=8,
+                num_questions=5,
+                seed=19,
+                qa_style="interleaved_qa",
+            )
+        )
+        sample = generator.generate_sample("sample-interleaved")
+
+        self.assertEqual(sample.metadata.qa_style, "interleaved_qa")
+        self.assertEqual([question.dimension for question in sample.questions], ["D1", "D2", "D3", "D4", "D5"])
+        self.assertEqual({answer.gold for answer in sample.answers if answer.question_id in {"q-003", "q-004"}}, {"unknown"})
+        for question in sample.questions:
+            self.assertIsNotNone(question.message_index)
+            message = sample.messages[question.message_index]
+            self.assertEqual(message.role, "user")
+            self.assertIn(question.id, message.content)
+            self.assertIn("Return exactly one line", message.content)
+
 
 if __name__ == "__main__":
     unittest.main()

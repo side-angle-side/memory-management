@@ -33,6 +33,27 @@ class HarnessTests(unittest.TestCase):
         self.assertTrue(report["per_question_type"])
         self.assertEqual(len(report["results"]), 2)
 
+    def test_evaluate_interleaved_dataset_reports_dimensions(self) -> None:
+        generator = BenchmarkGenerator(
+            GenerationConfig(
+                target_tokens=10000,
+                num_turns=42,
+                num_questions=5,
+                seed=23,
+                qa_style="interleaved_qa",
+            )
+        )
+        samples = generator.generate_dataset(1)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "samples.jsonl"
+            generator.write_jsonl(samples, path)
+            report = evaluate_dataset(path, "oracle")
+
+        self.assertEqual(report["num_samples"], 1)
+        self.assertEqual(report["average_score"], 1.0)
+        self.assertEqual(set(report["per_dimension"]), {"D1", "D2", "D3", "D4", "D5"})
+
 
 if __name__ == "__main__":
     unittest.main()

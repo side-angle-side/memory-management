@@ -60,6 +60,30 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(runner.config.timeout_seconds, 12)
         self.assertEqual(runner.config.max_output_tokens, 321)
 
+    def test_runner_collects_interleaved_predictions(self) -> None:
+        sample = BenchmarkGenerator(
+            GenerationConfig(
+                target_tokens=7000,
+                num_turns=24,
+                num_questions=2,
+                seed=29,
+                qa_style="interleaved_qa",
+                dimensions=("D1", "D5"),
+            )
+        ).generate_sample("sample-interleaved-runner")
+        fake_responses = [
+            FakeResponse({"choices": [{"message": {"content": f"{sample.questions[0].id}: teal"}}]}),
+            FakeResponse({"choices": [{"message": {"content": f"{sample.questions[1].id}: unknown"}}]}),
+        ]
+        with patch.dict(os.environ, {"ULM_API_KEY": "test-key"}, clear=False):
+            with patch("urllib.request.urlopen", side_effect=fake_responses) as urlopen:
+                runner = OpenAICompatibleRunner.from_env(default_base_url="https://example.com", default_model="demo-model")
+                predictions = runner.run_sample_predictions(sample)
+
+        self.assertEqual(predictions[sample.questions[0].id], "teal")
+        self.assertEqual(predictions[sample.questions[1].id], "unknown")
+        self.assertEqual(urlopen.call_count, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

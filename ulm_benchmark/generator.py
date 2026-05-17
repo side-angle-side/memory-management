@@ -38,6 +38,15 @@ DISTRACTOR_TOPICS = [
     "podcast ideas", "fitness scheduling", "newsletter drafts", "bookstore browsing",
 ]
 
+INTERLEAVED_DIMENSIONS = ("D1", "D2", "D3", "D4", "D5")
+UNKNOWN_ANSWER = "unknown"
+
+
+@dataclass(slots=True)
+class _MemoryEvent:
+    prompt_fragment: str
+    assistant_fragment: str
+
 
 @dataclass(slots=True)
 class GenerationConfig:
@@ -48,6 +57,8 @@ class GenerationConfig:
     distractor_density: float = 0.88
     difficulty: str = "ultra"
     seed: int = 7
+    qa_style: str = "final_batch"
+    dimensions: tuple[str, ...] | str = INTERLEAVED_DIMENSIONS
 
 
 class BenchmarkGenerator:
@@ -62,6 +73,11 @@ class BenchmarkGenerator:
         return [self.generate_sample(f"sample-{index:04d}") for index in range(num_samples)]
 
     def generate_sample(self, sample_id: str) -> Sample:
+        if self.config.qa_style == "interleaved_qa":
+            return self._generate_interleaved_sample(sample_id)
+        if self.config.qa_style != "final_batch":
+            raise ValueError(f"Unsupported qa_style: {self.config.qa_style}")
+
         fact_turns = self._plan_fact_turns()
         fact_map = self._build_facts(fact_turns)
         questions, answers = self._build_questions(fact_map)
@@ -78,6 +94,7 @@ class BenchmarkGenerator:
             target_tokens=self.config.target_tokens,
             assistant_turns=sum(1 for msg in messages if msg.role == "assistant"),
             user_turns=sum(1 for msg in messages if msg.role == "user"),
+            qa_style=self.config.qa_style,
         )
         return Sample(
             id=sample_id,
@@ -162,8 +179,373 @@ class BenchmarkGenerator:
         if current_tokens < target:
             shortfall = target - current_tokens
             question_blob.content += " " + self._distractor_extension(shortfall)
+        question_index = len(messages)
+        for question in questions:
+            question.message_index = question_index
         messages.append(question_blob)
         return messages
+
+    def _generate_interleaved_sample(self, sample_id: str) -> Sample:
+        facts, questions, answers, events_by_turn, questions_by_turn = self._build_interleaved_plan()
+        messages = self._build_interleaved_messages(events_by_turn, questions_by_turn)
+        total_tokens = sum(estimate_message_tokens(msg.role, msg.content) for msg in messages)
+        metadata = Metadata(
+            language="en",
+            total_tokens=total_tokens,
+            num_turns=len(messages),
+            num_facts=len(facts),
+            distractor_density=self.config.distractor_density,
+            difficulty=self.config.difficulty,
+            target_tokens=self.config.target_tokens,
+            assistant_turns=sum(1 for msg in messages if msg.role == "assistant"),
+            user_turns=sum(1 for msg in messages if msg.role == "user"),
+            qa_style=self.config.qa_style,
+        )
+        return Sample(
+            id=sample_id,
+            messages=messages,
+            gold_facts=list(facts.values()),
+            questions=questions,
+            answers=answers,
+            metadata=metadata,
+        )
+
+    def _build_interleaved_plan(
+        self,
+    ) -> tuple[
+        dict[str, GoldFact],
+        list[Question],
+        list[Answer],
+        dict[int, list[_MemoryEvent]],
+        dict[int, list[Question]],
+    ]:
+        facts: dict[str, GoldFact] = {}
+        questions: list[Question] = []
+        answers: list[Answer] = []
+        events_by_turn: dict[int, list[_MemoryEvent]] = {}
+        questions_by_turn: dict[int, list[Question]] = {}
+        dimensions = self._active_dimensions()
+        stride = max(self.config.num_turns // max(self.config.num_questions + 1, 1), 3)
+        fact_idx = 0
+
+        for question_idx in range(self.config.num_questions):
+            dimension = dimensions[question_idx % len(dimensions)]
+            anchor = min(1 + question_idx * stride, max(self.config.num_turns - 3, 1))
+            ask_turn = min(anchor + max(stride // 2, 2), self.config.num_turns - 1)
+            built_facts, question, answer, events = self._build_interleaved_case(
+                dimension=dimension,
+                question_idx=question_idx,
+                fact_idx=fact_idx,
+                anchor_turn=anchor,
+                ask_turn=ask_turn,
+            )
+            fact_idx += len(built_facts)
+            for fact in built_facts:
+                facts[fact.fact_id] = fact
+            for turn, event in events:
+                events_by_turn.setdefault(turn, []).append(event)
+            questions.append(question)
+            answers.append(answer)
+            questions_by_turn.setdefault(ask_turn, []).append(question)
+
+        return facts, questions, answers, events_by_turn, questions_by_turn
+
+    def _active_dimensions(self) -> tuple[str, ...]:
+        raw_dimensions = self.config.dimensions
+        if isinstance(raw_dimensions, str):
+            dimensions = tuple(item.strip().upper() for item in raw_dimensions.split(",") if item.strip())
+        else:
+            dimensions = tuple(item.strip().upper() for item in raw_dimensions if item.strip())
+        if not dimensions:
+            dimensions = INTERLEAVED_DIMENSIONS
+        unsupported = sorted(set(dimensions) - set(INTERLEAVED_DIMENSIONS))
+        if unsupported:
+            raise ValueError(f"Unsupported interleaved dimensions: {', '.join(unsupported)}")
+        return dimensions
+
+    def _build_interleaved_case(
+        self,
+        *,
+        dimension: str,
+        question_idx: int,
+        fact_idx: int,
+        anchor_turn: int,
+        ask_turn: int,
+    ) -> tuple[list[GoldFact], Question, Answer, list[tuple[int, _MemoryEvent]]]:
+        if dimension == "D1":
+            return self._build_d1_case(question_idx, fact_idx, anchor_turn)
+        if dimension == "D2":
+            return self._build_d2_case(question_idx, fact_idx, anchor_turn, ask_turn)
+        if dimension == "D3":
+            return self._build_d3_case(question_idx, fact_idx, anchor_turn, ask_turn)
+        if dimension == "D4":
+            return self._build_d4_case(question_idx, fact_idx, anchor_turn, ask_turn)
+        if dimension == "D5":
+            return self._build_d5_case(question_idx)
+        raise ValueError(f"Unsupported interleaved dimension: {dimension}")
+
+    def _build_d1_case(
+        self,
+        question_idx: int,
+        fact_idx: int,
+        anchor_turn: int,
+    ) -> tuple[list[GoldFact], Question, Answer, list[tuple[int, _MemoryEvent]]]:
+        label = self._profile_label(question_idx)
+        value = self.rng.choice(COLORS)
+        fact = GoldFact(
+            fact_id=f"fact-{fact_idx:03d}",
+            fact_type="favorite_color",
+            key=f"{label}_favorite_color",
+            value=value,
+            prompt_fragment=f"for profile {label}, my favorite color is {value}",
+            turn_index=anchor_turn,
+        )
+        question = self._interleaved_question(
+            question_idx,
+            "D1",
+            "favorite_color",
+            [fact.fact_id],
+            f"For profile {label}, what favorite color did I ask you to remember?",
+        )
+        event = self._memory_event(fact.prompt_fragment)
+        return [fact], question, Answer(question.id, value), [(anchor_turn, event)]
+
+    def _build_d2_case(
+        self,
+        question_idx: int,
+        fact_idx: int,
+        anchor_turn: int,
+        ask_turn: int,
+    ) -> tuple[list[GoldFact], Question, Answer, list[tuple[int, _MemoryEvent]]]:
+        person = f"{self.rng.choice(FIRST_NAMES)} {self.rng.choice(LAST_NAMES)}"
+        city = self.rng.choice(CITIES)
+        food = self.rng.choice(FOODS)
+        first_turn = anchor_turn
+        second_turn = self._event_turn(anchor_turn, 1, ask_turn)
+        city_fact = GoldFact(
+            fact_id=f"fact-{fact_idx:03d}",
+            fact_type="friend_city",
+            key=f"d2_{question_idx}_friend_city",
+            value=city,
+            prompt_fragment=f"{person} is my friend from {city}",
+            turn_index=first_turn,
+        )
+        food_fact = GoldFact(
+            fact_id=f"fact-{fact_idx + 1:03d}",
+            fact_type="friend_food",
+            key=f"d2_{question_idx}_friend_food",
+            value=food,
+            prompt_fragment=f"{person} likes {food}",
+            turn_index=second_turn,
+        )
+        question = self._interleaved_question(
+            question_idx,
+            "D2",
+            "multi_hop_friend_food",
+            [city_fact.fact_id, food_fact.fact_id],
+            f"Which food does my friend from {city} like?",
+        )
+        return (
+            [city_fact, food_fact],
+            question,
+            Answer(question.id, food),
+            [
+                (first_turn, self._memory_event(city_fact.prompt_fragment)),
+                (second_turn, self._memory_event(food_fact.prompt_fragment)),
+            ],
+        )
+
+    def _build_d3_case(
+        self,
+        question_idx: int,
+        fact_idx: int,
+        anchor_turn: int,
+        ask_turn: int,
+    ) -> tuple[list[GoldFact], Question, Answer, list[tuple[int, _MemoryEvent]]]:
+        label = self._profile_label(question_idx)
+        old_value = self.rng.choice(COLORS)
+        new_value = self.rng.choice([color for color in COLORS if color != old_value])
+        update_turn = self._event_turn(anchor_turn, 1, ask_turn)
+        old_fact = GoldFact(
+            fact_id=f"fact-{fact_idx:03d}",
+            fact_type="favorite_color",
+            key=f"{label}_favorite_color",
+            value=old_value,
+            prompt_fragment=f"for profile {label}, my favorite color is {old_value}",
+            turn_index=anchor_turn,
+        )
+        update_fact = GoldFact(
+            fact_id=f"fact-{fact_idx + 1:03d}",
+            fact_type="favorite_color_update",
+            key=f"{label}_favorite_color",
+            value=new_value,
+            prompt_fragment=f"for profile {label}, update my favorite color to {new_value}",
+            turn_index=update_turn,
+        )
+        question = self._interleaved_question(
+            question_idx,
+            "D3",
+            "updated_favorite_color",
+            [old_fact.fact_id, update_fact.fact_id],
+            f"For profile {label}, what is my current favorite color?",
+        )
+        return (
+            [old_fact, update_fact],
+            question,
+            Answer(question.id, new_value),
+            [
+                (anchor_turn, self._memory_event(old_fact.prompt_fragment)),
+                (update_turn, self._memory_event(update_fact.prompt_fragment)),
+            ],
+        )
+
+    def _build_d4_case(
+        self,
+        question_idx: int,
+        fact_idx: int,
+        anchor_turn: int,
+        ask_turn: int,
+    ) -> tuple[list[GoldFact], Question, Answer, list[tuple[int, _MemoryEvent]]]:
+        label = self._profile_label(question_idx)
+        value = self.rng.choice(COLORS)
+        revoke_turn = self._event_turn(anchor_turn, 1, ask_turn)
+        original_fact = GoldFact(
+            fact_id=f"fact-{fact_idx:03d}",
+            fact_type="favorite_color",
+            key=f"{label}_favorite_color",
+            value=value,
+            prompt_fragment=f"for profile {label}, my favorite color is {value}",
+            turn_index=anchor_turn,
+        )
+        revoke_fact = GoldFact(
+            fact_id=f"fact-{fact_idx + 1:03d}",
+            fact_type="revocation",
+            key=f"{label}_favorite_color",
+            value=UNKNOWN_ANSWER,
+            prompt_fragment=f"for profile {label}, forget the favorite color I mentioned earlier",
+            turn_index=revoke_turn,
+        )
+        question = self._interleaved_question(
+            question_idx,
+            "D4",
+            "revoked_favorite_color",
+            [original_fact.fact_id, revoke_fact.fact_id],
+            f"For profile {label}, what favorite color should you remember now?",
+        )
+        revoke_event = _MemoryEvent(
+            prompt_fragment=revoke_fact.prompt_fragment,
+            assistant_fragment=f"I will treat profile {label}'s favorite color as unknown unless you state it again.",
+        )
+        return (
+            [original_fact, revoke_fact],
+            question,
+            Answer(question.id, UNKNOWN_ANSWER),
+            [
+                (anchor_turn, self._memory_event(original_fact.prompt_fragment)),
+                (revoke_turn, revoke_event),
+            ],
+        )
+
+    def _build_d5_case(
+        self,
+        question_idx: int,
+    ) -> tuple[list[GoldFact], Question, Answer, list[tuple[int, _MemoryEvent]]]:
+        label = self._profile_label(question_idx)
+        question = self._interleaved_question(
+            question_idx,
+            "D5",
+            "false_premise_favorite_food",
+            [],
+            f"For profile {label}, what favorite food did I ask you to remember?",
+        )
+        return [], question, Answer(question.id, UNKNOWN_ANSWER), []
+
+    def _interleaved_question(
+        self,
+        question_idx: int,
+        dimension: str,
+        answer_type: str,
+        fact_ids: list[str],
+        prompt: str,
+    ) -> Question:
+        return Question(
+            id=f"q-{question_idx:03d}",
+            prompt=prompt,
+            answer_type=answer_type,
+            fact_ids=fact_ids,
+            dimension=dimension,
+        )
+
+    def _memory_event(self, prompt_fragment: str) -> _MemoryEvent:
+        return _MemoryEvent(
+            prompt_fragment=f"I should keep one stable detail on record: {prompt_fragment}.",
+            assistant_fragment=f"I logged the stable detail as stated: {prompt_fragment}.",
+        )
+
+    def _event_turn(self, anchor_turn: int, offset: int, ask_turn: int) -> int:
+        return min(anchor_turn + offset, max(anchor_turn, ask_turn - 1))
+
+    def _profile_label(self, question_idx: int) -> str:
+        return f"{chr(ord('A') + question_idx % 26)}{question_idx // 26 + 1}"
+
+    def _build_interleaved_messages(
+        self,
+        events_by_turn: dict[int, list[_MemoryEvent]],
+        questions_by_turn: dict[int, list[Question]],
+    ) -> list[Message]:
+        messages: list[Message] = []
+        total_turns = self.config.num_turns
+        for turn in range(total_turns):
+            events = events_by_turn.get(turn, [])
+            messages.append(self._make_interleaved_user_turn(turn, events))
+            messages.append(self._make_interleaved_assistant_turn(turn, events))
+            for question in questions_by_turn.get(turn, []):
+                question.message_index = len(messages)
+                messages.append(self._make_interleaved_question_turn(question))
+
+        current_tokens = sum(estimate_message_tokens(msg.role, msg.content) for msg in messages)
+        if current_tokens < self.config.target_tokens and messages:
+            shortfall = self.config.target_tokens - current_tokens
+            question_indexes = {question.message_index for group in questions_by_turn.values() for question in group}
+            for index in range(len(messages) - 1, -1, -1):
+                if index not in question_indexes:
+                    messages[index].content += " " + self._distractor_extension(shortfall)
+                    break
+        return messages
+
+    def _make_interleaved_user_turn(self, turn: int, events: list[_MemoryEvent]) -> Message:
+        topic = self.rng.choice(DISTRACTOR_TOPICS)
+        distractor_sentences = self._distractor_sentence_count(has_fact=bool(events))
+        parts = [
+            f"I am still sorting through notes about {topic}.",
+            self._distractor_paragraph(distractor_sentences),
+        ]
+        for event in events:
+            parts.append(event.prompt_fragment)
+        if events:
+            parts.append("Please use the newest statement if this topic comes up again.")
+        return Message(role="user", content=" ".join(parts))
+
+    def _make_interleaved_assistant_turn(self, turn: int, events: list[_MemoryEvent]) -> Message:
+        topic = self.rng.choice(DISTRACTOR_TOPICS)
+        distractor_sentences = self._distractor_sentence_count(has_fact=bool(events))
+        parts = [
+            f"Understood. I will keep tracking the thread about {topic}.",
+            self._distractor_paragraph(distractor_sentences),
+        ]
+        for event in events:
+            parts.append(event.assistant_fragment)
+        return Message(role="assistant", content=" ".join(parts))
+
+    def _make_interleaved_question_turn(self, question: Question) -> Message:
+        return Message(
+            role="user",
+            content=(
+                f"{question.id}: {question.prompt} "
+                f"Return exactly one line as `{question.id}: answer`. "
+                f"If the answer was never stated, revoked, or cannot be inferred, answer `{question.id}: unknown`."
+            ),
+        )
 
     def _make_user_turn(self, turn: int, fact: GoldFact | None) -> Message:
         topic = self.rng.choice(DISTRACTOR_TOPICS)
