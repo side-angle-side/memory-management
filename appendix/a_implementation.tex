@@ -1,0 +1,10 @@
+\section{Implementation Details}
+
+\paragraph{\method{} adapter.}
+The \texttt{v1-baseline} branch includes \texttt{socf\_eval.py}, \texttt{socf\_parallel\_eval.py}, and \texttt{socf\_config\_generic\_local.yaml}. The generic local configuration uses BGE-M3 embeddings, a BGE reranker, FAISS top-$k=20$, a route threshold of 8.0, a 16k-token path-context budget, a raw tail of four turns, and a vLLM-served \texttt{qwen2.5-7b-instruct} generator. The script resets state per sample, ingests the benchmark conversation, asks the benchmark questions, and writes standard \benchmark{} reports.
+
+\paragraph{\method{} source repository.}
+The companion source repository \citep{socf2026code} contains the full implementation. Key modules are \texttt{models.py} for \texttt{Node}, \texttt{Fact}, and \texttt{Forest}; \texttt{router.py} for hybrid routing; \texttt{context.py} for path compression; \texttt{metadata.py} for asynchronous extraction; \texttt{query\_planner.py} and \texttt{event\_aggregator.py} for structured evidence; and \texttt{orchestrator.py} for the end-to-end control loop.
+
+\paragraph{Serving stack.}
+The benchmark and \method{} adapter use OpenAI-compatible chat-completions APIs. Local evaluation scripts are written for vLLM \citep{kwon2023efficient}, but any compatible endpoint can be used by setting environment variables or command-line options. This makes the benchmark independent of a specific provider.

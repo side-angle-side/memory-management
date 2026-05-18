@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lcccX}
+\toprule
+Answer type & Tail & Full-context & \method{} & Comment \\
+\midrule
+Anniversary date & 0.00 & 1.00 & 0.91 & Dates are exact strings; \method{} usually preserves them. \\
+Archive code & 0.00 & 0.77 & 0.64 & Identifier recall remains challenging without full context. \\
+Badge ID & 0.00 & 0.77 & 0.52 & Similar to archive codes but more confusable. \\
+Favorite book & 0.00 & 1.00 & 0.88 & Book titles are distinctive in this run. \\
+Favorite color & 1.00 & 1.00 & 0.34 & Short repeated values can mislead routing and tail visibility. \\
+Favorite food & 1.00 & 0.97 & 0.41 & Food values are common distractors. \\
+Favorite music & 0.00 & 1.00 & 0.87 & Multi-token preferences are distinctive. \\
+Full name & 0.00 & 0.50 & 0.49 & Multiple synthetic profiles create entity interference. \\
+Home city & 1.00 & 0.55 & 0.47 & City names repeat across distractors and profiles. \\
+Pet name & 0.00 & 0.99 & 0.86 & Names are distinctive when entity binding succeeds. \\
+\bottomrule
+\end{tabularx}
+\caption{Per-answer-type accuracy for the available 32k 100-sample final-batch reports. Values are copied from committed report JSON files.}
+\label{tab:answer-type-32k}
+\end{table*}

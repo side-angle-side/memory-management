@@ -1,0 +1,17 @@
+\section{Introduction}
+
+Conversational agents are moving from short exchanges to persistent work sessions: code review over many files, personal planning over weeks, research assistance across papers, and task tracking across long chat histories. In these settings, memory is not a single retrieval event. A useful assistant must remember facts introduced far apart, bind them to entities, update them when the user changes their mind, forget or suppress revoked information, and answer ``unknown'' when the premise was never stated.
+
+Large context windows are a partial answer, but not a complete one. Prior work shows that models can fail to use information robustly depending on where it appears in a long input \citep{liu-etal-2024-lost}. Benchmarks such as LongBench, RULER, and LongBench v2 have made long-context evaluation more systematic \citep{bai-etal-2024-longbench,hsieh2024ruler,bai-etal-2025-longbenchv2}. Conversation-oriented benchmarks such as LOCOMO and LongMemEval further emphasize long-term dialogue memory \citep{maharana-etal-2024-evaluating,wu2024longmemeval}. However, many evaluation settings still ask questions only after the full context has already been provided. That protocol is useful, but it misses an important interactive question: can a system recall and update memory at the moment the user asks, while the conversation continues?
+
+This paper presents \method{} and \benchmark{}. \method{} is a memory architecture from the companion implementation repository \citep{socf2026code}. It treats a conversation as a self-organizing forest rather than as a flat transcript. Each turn is routed to a branch, contextualized by the root-to-parent path, enriched with retrieved atomic facts, and then written back to the forest. \benchmark{} is the benchmark contribution from this repository \citep{ulmb2026code}. It is a configurable Python toolkit for generating ultra-long English dialogues with explicit gold facts, exact answer keys, and diagnostic scoring.
+
+The key benchmark addition is \textsc{interleaved-qa}. Instead of appending all questions to the end of a transcript, \textsc{interleaved-qa} inserts evaluation questions throughout the dialogue. The model is called when the question appears, the answer is recorded, and that answer is appended to the continuing history. This matches the way memory is actually used in an assistant conversation, and it allows per-dimension accuracy over update, revocation, and abstention behavior.
+
+Our contributions are:
+\begin{itemize}
+    \item We describe \method{}, a forest-structured conversational memory algorithm with hybrid routing, path-local context construction, retrieved long-term facts, and asynchronous post-turn indexing.
+    \item We introduce \benchmark{}, a programmable ultra-long conversational memory benchmark with structured samples, deterministic gold answers, and scalable generation.
+    \item We define an \textsc{interleaved-qa} protocol and five diagnostic dimensions: single-fact recall, multi-hop inference, update tracking, revocation handling, and false-premise abstention.
+    \item We provide an evaluation harness with oracle, tail-window, full-context, and \method{} runners; per-type and per-dimension reports; and explicit placeholders for large-scale runs not yet reproduced.
+\end{itemize}

@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Field & Purpose \\
+\midrule
+\texttt{id} & Unique sample identifier. \\
+\texttt{messages} & Full user-assistant conversation. \\
+\texttt{gold\_facts} & Structured facts embedded in the dialogue, with values and turn indices. \\
+\texttt{questions} & Evaluation questions with answer type, supporting facts, dimension, and message index. \\
+\texttt{answers} & Gold answer strings keyed by question id. \\
+\texttt{metadata} & Generation settings, length, turns, facts, distractor density, seed, and QA style. \\
+\bottomrule
+\end{tabularx}
+\caption{\benchmark{} sample schema.}
+\label{tab:schema}
+\end{table}

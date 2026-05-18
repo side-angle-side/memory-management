@@ -1,0 +1,17 @@
+\section{Experimental Setup}
+
+\subsection{Systems}
+
+The repository contains four evaluation modes. \textbf{Oracle} returns the gold answer and is used only to validate the generated sample, parser, and scorer. \textbf{Tail-window} sees only the final local message window and returns a gold value only if it appears in that window. \textbf{Full-context} sends the whole sample conversation to an OpenAI-compatible chat-completions endpoint. The pilot repository report uses a local vLLM endpoint configured for \texttt{qwen2.5-7b-instruct} \citep{yang2024qwen25}. \textbf{\method{}} evaluates the forest memory system through the SOCF adapter in the \texttt{v1-baseline} branch, using BGE-M3 embeddings, a BGE reranker, FAISS indexes, and the same OpenAI-compatible generator endpoint.
+
+\subsection{Metrics}
+
+Every answer is scored by exact match after normalization of case, punctuation, whitespace, and common date variants. For a sample $s$ with questions $Q_s$, the sample score is:
+\begin{equation}
+    \mathrm{Acc}(s) = \frac{1}{|Q_s|}\sum_{q \in Q_s}\mathbf{1}[\hat{a}_q = a_q].
+\end{equation}
+Dataset accuracy is the mean sample accuracy. The harness also reports accuracy by target-length bucket, answer type, and, for \textsc{interleaved-qa}, diagnostic dimension.
+
+\subsection{Current Runs and Placeholders}
+
+We report only results present in the repository reports. The complete 32k-token, 100-sample final-batch run is available for oracle, tail-window, full-context, and \method{}. Oracle and tail-window reports at 64k and 128k are also available. We did not find merged 100-sample \method{} reports for 64k or 128k, nor a final real-model \textsc{interleaved-qa} report. Those cells are therefore marked \placeholder{} in Table~\ref{tab:main-results}. This is intentional: the draft should preserve the experimental plan without inventing missing results.

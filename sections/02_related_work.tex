@@ -1,0 +1,13 @@
+\section{Related Work}
+
+\paragraph{Long-context evaluation.}
+SCROLLS standardizes evaluation over long natural language sequences \citep{shaham-etal-2022-scrolls}. L-Eval studies long-context evaluation reliability and standardized metrics \citep{an-etal-2024-l-eval}. LongBench and LongBench v2 broaden multitask long-context evaluation and include deeper reasoning over realistic long contexts \citep{bai-etal-2024-longbench,bai-etal-2025-longbenchv2}. RULER provides configurable synthetic tasks that test effective context length beyond simple needle retrieval \citep{hsieh2024ruler}. \benchmark{} follows the controllable-benchmark tradition, but targets multi-turn conversational memory with explicit update and abstention cases.
+
+\paragraph{Position sensitivity and memory failure.}
+\citet{liu-etal-2024-lost} show that models can underuse relevant information in the middle of long contexts. This motivates benchmark designs that record where evidence appears and that do not assume all tokens are equally available. \benchmark{} stores each question's message index and can report by length bucket and dimension, making it suitable for distance and position analyses.
+
+\paragraph{Conversational memory benchmarks.}
+LOCOMO evaluates very long-term conversational memory in multi-session interactions \citep{maharana-etal-2024-evaluating}. LongMemEval evaluates chat assistants on extraction, reasoning, temporal questions, knowledge updates, and abstention \citep{wu2024longmemeval}. BEAM examines long-term memory over conversations beyond a million tokens \citep{tavakoli2025beyond}. \benchmark{} is complementary: it is a lightweight generator with exact gold answers and local reproducibility, designed for ablations and controlled stress tests.
+
+\paragraph{Retrieval and external memory.}
+Retrieval-augmented generation conditions model outputs on retrieved evidence rather than relying only on parameters or full-context prompting \citep{lewis2020rag}. Practical systems often use dense vector indexes such as FAISS \citep{johnson2019billion}, embedding models such as BGE-M3 \citep{chen2024bge}, and efficient serving systems such as vLLM \citep{kwon2023efficient}. \method{} uses these ingredients in a structured dialogue memory architecture: retrieval is not a single global lookup, but is coupled to a routed conversation forest and an atomic fact store.

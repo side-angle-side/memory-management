@@ -1,0 +1,15 @@
+\section{Results}
+
+\input{tables/results_main}
+
+Table~\ref{tab:main-results} should be read as a repository-status table rather than a final leaderboard. The oracle reaches 100\% wherever it is present, confirming that the gold answers and scorer are internally consistent. The tail-window baseline is far below oracle, showing that many facts are not visible from the end of the transcript. On the available 32k 100-sample final-batch run, the full-context Qwen2.5 baseline reaches 80.0\%, while the current \method{} adapter reaches 61.2\%.
+
+These numbers suggest two immediate conclusions. First, \benchmark{} is already hard enough to separate oracle, visibility-only, full-context, and structured-memory systems. Second, the current \method{} benchmark adapter is not yet a tuned final system for this synthetic benchmark: full-context prompting is a strong baseline at 32k, and the forest system needs longer-context runs, interleaved runs, and ablations before making a performance claim. We therefore treat \method{} as the algorithmic contribution and \benchmark{} as the primary evaluated contribution in this draft.
+
+\input{tables/answer_type_32k}
+
+The answer-type breakdown in Table~\ref{tab:answer-type-32k} illustrates why a single aggregate score is insufficient. Tail-window succeeds on colors, foods, and cities in the available 32k run because those value types are short and often repeated in the local tail, while it fails on identifiers, dates, books, music, names, and pet names. Full-context prompting is near-perfect for many attributes but drops on full names and home cities, where repeated entities and multiple synthetic profiles create interference. The current \method{} run is strong on dates, books, music, and pet names, but weak on colors, foods, names, and cities. These differences motivate the benchmark's diagnostic reports and the interleaved D1--D5 breakdown.
+
+\subsection{Result Gaps to Fill}
+
+The most important missing numbers are the 64k and 128k \method{} 100-sample final-batch results, full-context baselines at the same lengths, and all real-model \textsc{interleaved-qa} results. The benchmark code now records per-dimension accuracy for interleaved runs, so the final paper should include one table for D1--D5 and one breakdown by answer type. Until those runs are reproduced, placeholder cells make the draft honest and easy to update.

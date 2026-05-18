@@ -1,0 +1,13 @@
+\section{Analysis and Discussion}
+
+\paragraph{Benchmark behavior.}
+\benchmark{} uses exact answers, which makes scoring stable and cheap. This choice avoids the variance and prompt sensitivity of LLM judging, a concern in long-context evaluation \citep{an-etal-2024-l-eval}. The tradeoff is that the benchmark currently focuses on short factual answers rather than open-ended summarization or preference-sensitive assistance.
+
+\paragraph{Why \method{} may help beyond full context.}
+Full-context prompting is attractive when the transcript fits and inference cost is acceptable. A forest memory system is designed for settings where the transcript is too long, where branch-local continuity matters, or where the assistant should retain a compact state across sessions. The branch router can avoid irrelevant turns, the path context can preserve local discourse, and the fact store can retrieve stable assertions even when they originated outside the active branch.
+
+\paragraph{Failure modes exposed by \benchmark{}.}
+The current final-batch setup already exposes answer-type differences: identifiers and dates behave differently from names, cities, colors, and foods. The interleaved dimensions add more targeted failures. D3 catches stale memories after updates. D4 catches systems that continue to reveal revoked facts. D5 catches slot-filling hallucinations. These cases are especially important for memory systems because higher recall alone is not enough: a safe assistant must also know when not to answer.
+
+\paragraph{Relation between benchmark and algorithm.}
+The benchmark and algorithm are separable. \benchmark{} can evaluate full-context models, retrieval-augmented systems, symbolic memory stores, and forest memories. \method{} is one candidate architecture for the same problem. This separation is useful for paper framing: the benchmark is a reusable contribution, while \method{} provides a concrete system whose routing and memory decisions can be ablated.

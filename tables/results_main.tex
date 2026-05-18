@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{llccX}
+\toprule
+Protocol / length & System & Samples & Accuracy & Status \\
+\midrule
+Final-batch 32k & Oracle & 100 & 100.0 & Present in \texttt{reports/oracle\_32k\_100.json}. \\
+Final-batch 32k & Tail-window & 100 & 33.3 & Present in \texttt{reports/tail\_32k\_100.json}. \\
+Final-batch 32k & Qwen2.5 full-context & 100 & 80.0 & Present in \texttt{reports/qwen\_full\_context\_32k\_100\_parallel.json}. \\
+Final-batch 32k & \method{} & 100 & 61.2 & Present in \texttt{reports/socf\_32k\_100.json}. \\
+\midrule
+Final-batch 64k & Oracle & 100 & 100.0 & Present in \texttt{reports/oracle\_64k\_100.json}. \\
+Final-batch 64k & Tail-window & 100 & 42.9 & Present in \texttt{reports/tail\_64k\_100.json}. \\
+Final-batch 64k & Qwen2.5 full-context & \placeholder{} & \placeholder{} & Run and report not found in repository. \\
+Final-batch 64k & \method{} & \placeholder{} & \placeholder{} & Merged 100-sample report not found; one-sample smoke exists. \\
+\midrule
+Final-batch 128k & Oracle & 100 & 100.0 & Present in \texttt{reports/oracle\_128k\_100.json}. \\
+Final-batch 128k & Tail-window & 100 & 37.5 & Present in \texttt{reports/tail\_128k\_100.json}. \\
+Final-batch 128k & Qwen2.5 full-context & \placeholder{} & \placeholder{} & Run and report not found in repository. \\
+Final-batch 128k & \method{} & \placeholder{} & \placeholder{} & Merged 100-sample report not found; one-sample smoke exists. \\
+\midrule
+Interleaved QA & Oracle & \placeholder{} & 100.0 expected & Harness support and unit tests present; publish generated report when available. \\
+Interleaved QA & Qwen2.5 full-context & \placeholder{} & \placeholder{} & Real-model run not found. \\
+Interleaved QA & \method{} & \placeholder{} & \placeholder{} & Real-model run not found. \\
+\bottomrule
+\end{tabularx}
+\caption{Current repository results and explicit placeholders. We only report numbers present in committed report files. Placeholder cells mark planned experiments that should be filled before submission.}
+\label{tab:main-results}
+\end{table*}

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Component & Role in \method{} \\
+\midrule
+Node store & Stores user-assistant turns, summaries, entities, path summaries, vectors, and tree links. \\
+Keyword index & Maps extracted entities and entity tokens to candidate nodes for structural recall. \\
+Node FAISS index & Retrieves semantically similar prior turns for routing. \\
+Context builder & Walks the chosen branch and compresses older turns when the path exceeds budget. \\
+Fact store & Stores atomic facts with categories, entities, timestamps, origin nodes, and vectors. \\
+Fact FAISS index & Retrieves long-term facts independent of the active branch. \\
+Async miners & Extract node metadata, path summaries, facts, artifacts, events, and state after generation. \\
+\bottomrule
+\end{tabularx}
+\caption{Main \method{} memory components.}
+\label{tab:socf-components}
+\end{table}
