@@ -1,0 +1,7 @@
+\section*{Limitations}
+
+\benchmark{} currently generates synthetic English conversations. This provides control over facts, distractors, and answer keys, but it does not replace naturally collected conversations. The value pools are intentionally small for debugging, which can create lexical collisions for naive string-visibility baselines. The present draft reports repository results rather than a complete model leaderboard. Future work should expand value pools, add multilingual generation, vary evidence position systematically, and run multiple open and closed models across seeds and context lengths.
+
+\section*{Ethics Statement}
+
+The benchmark uses synthetic people, preferences, locations, dates, and identifiers. It does not require personal data and should not be used to store or infer information about real users. If future versions incorporate real conversations, data collection must follow informed consent, minimization, and deletion practices. Because the benchmark explicitly tests revocation and false-premise abstention, results should distinguish between helpful recall and unsafe disclosure of revoked or unsupported information.

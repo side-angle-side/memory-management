@@ -1,0 +1,37 @@
+\section{\benchmark{}}
+
+\benchmark{} stands for Ultra-Long Memory Benchmark. It is the benchmark in the present repository: a pure Python generator, schema, scorer, and runner for ultra-long multi-turn conversational memory. Its purpose is not to collect real user data, but to create controlled conversations where the exact memory facts and answer keys are known.
+
+\subsection{Design Goals}
+
+\benchmark{} is designed around four goals. First, it should be configurable: researchers can vary token target, number of turns, number of facts, distractor density, random seed, and question dimensions. Second, it should be diagnostic: every question is labeled with answer type and, in the interleaved protocol, a memory dimension. Third, it should be model-agnostic: the same JSONL file can be used by a full-context model, a retrieval system, a structured memory architecture, or an oracle sanity check. Fourth, it should be easy to audit: gold facts are stored explicitly and every answer can be traced back to supporting fact ids.
+
+\subsection{Sample Schema}
+
+Each sample contains a complete dialogue, gold facts, questions, answers, and metadata. The metadata records language, target token count, actual approximate token count, number of turns, number of facts, distractor density, random seed, and QA style. Questions include their dimension, answer type, supporting fact ids, and the message index at which they are asked. The JSONL format makes generation and evaluation streamable.
+
+\input{tables/schema}
+
+\subsection{Conversation Generator}
+
+The generator creates alternating user and assistant messages. Most user turns are distractors drawn from recurring everyday topics, while a sparse subset introduces memory facts such as names, cities, colors, foods, books, identifiers, and dates. The assistant response acknowledges the local user message and may confirm that a fact was recorded.
+
+Distractors are intentionally close to the memory facts rather than random filler. For example, a sample can contain many discussions of colors, food, travel, dates, and identifiers, while only a few of those mentions are marked as stable memory facts. This makes the task closer to conversational memory than to isolated needle retrieval: the model must separate what the user asked it to remember from nearby topical chatter.
+
+The default \textsc{final-batch} mode asks all questions in a final user message. This measures whether a model can recover facts after reading the whole transcript. The \textsc{interleaved-qa} mode instead schedules memory questions during the dialogue. A real model runner processes turns sequentially, calls the model at each inserted question, records the answer, appends the model answer to the ongoing history, and continues.
+
+The interleaved generator builds a plan of memory events and question events before writing messages. This allows it to place an update after an initial fact, a revocation after a fact, or a false-premise question after no supporting fact exists. The resulting \texttt{message\_index} is stored in the question object, so the runner does not need to infer which turns are test points.
+
+\subsection{Diagnostic Dimensions}
+
+\input{tables/dimensions}
+
+The dimensions in Table~\ref{tab:dimensions} are designed to separate memory capabilities that can be conflated by a single end-of-transcript score. D1 measures delayed recall. D2 measures binding and composition across facts. D3 requires the latest value after an update. D4 requires suppressing a value after revocation. D5 requires refusing a false premise when the requested attribute was never stated.
+
+\subsection{Why Interleaving Matters}
+
+Final-batch evaluation is useful for long-context retrieval, but it does not measure the online nature of assistant memory. If all questions appear at the end, the system never has to answer a memory question and then keep talking. Interleaved evaluation makes the benchmark closer to the target use case: a user can ask about topic A, move to topic B, correct topic A, ask about topic C, revoke a value, and later ask whether it is still known. The model's previous answers become part of the subsequent conversation, which exposes compounding mistakes and overconfident false memories.
+
+\subsection{Quality Checks}
+
+The repository includes unit tests for generation, scoring, harness evaluation, and the interleaved runner. Oracle evaluation is the main dataset-level sanity check: because oracle reads the gold answers directly, any oracle error indicates a problem in serialization, answer parsing, indexing, or normalization. The tail-window baseline is a second sanity check. It should generally underperform oracle, but its per-answer-type behavior can reveal value-pool artifacts; for instance, short common values may be visible in the tail more often than long identifiers.

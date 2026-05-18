@@ -1,0 +1,46 @@
+\section{Method: Self-Organizing Conversation Forest}
+
+\input{figures/socf_pipeline}
+
+\method{} models a dialogue as a forest of logic trees. A node stores one user-assistant turn, a short summary, extracted entities, a recursive path summary, a vector representation, and tree links. A separate long-term memory stores atomic facts mined from turns. This design is meant to preserve both local conversational continuity and cross-branch factual recall.
+
+\subsection{State Representation}
+
+Let $F=(V,E)$ be a forest of conversation nodes. Each node $v \in V$ contains the raw user prompt $p_v$, assistant response $r_v$, summary $s_v$, entity set $e_v$, path summary $h_v$, embedding $z_v$, parent pointer, root pointer, depth, and a global sequence id. The path summary recursively folds the parent branch with the current turn, so a candidate node can be reranked using both its local summary and its branch context.
+
+The long-term memory contains facts $M=\{m_i\}$. Each fact stores a self-contained textual assertion, category, entities, timestamp, origin node id, and embedding. Facts are indexed separately from conversation nodes. This separation matters: routing chooses where the next turn belongs, while fact retrieval supplies reusable evidence that may cut across branches.
+
+\input{tables/components}
+
+\paragraph{Design intuition.}
+A flat transcript makes every future turn compete with every previous turn. This is expensive at long context lengths and can blur unrelated topics. \method{} instead assumes that a long conversation is usually a mixture of partially independent threads. The forest keeps those threads separate, while the fact store allows globally useful assertions to be retrieved even when the active branch is different. The architecture therefore has two memory granularities: branch memory for discourse continuity and atomic memory for reusable facts.
+
+\subsection{Turn-Level Algorithm}
+
+For a user input $x_t$, \method{} follows the pipeline in Figure~\ref{fig:socf-pipeline}. First, an intent parser handles cheap structural cases: continuing the current thread, jumping to a recent temporal position, or using explicit keyword matches. The prompt is then embedded with BGE-M3 \citep{chen2024bge}. The router either fast-tracks a structural intent or performs hybrid recall over FAISS semantic neighbors and keyword-index hits.
+
+For each candidate node $v$, the reranker scores a path-aware target string containing $h_v$, $s_v$, and $e_v$. The final routing score combines the reranker logit, a keyword gate, and a recency bias:
+\begin{equation}
+    S(x_t,v) = R(x_t,v) + K(x_t,v) + B(v).
+\end{equation}
+Here $R$ is the cross-encoder reranker logit, $K$ rewards entity overlap and can penalize unsupported candidates, and $B$ gives a small monotonic bonus to newer nodes. If the best score is below a threshold, the turn starts a new tree; otherwise, it attaches under the winning node.
+
+The keyword term $K$ acts as a guardrail against semantically plausible but entity-mismatched routes. In the source implementation, zero keyword overlap can receive a strong negative penalty, while one or more overlaps receive an additive bonus. This is useful for personal memory because many turns are topically similar. For example, two different friends can both be discussed in the context of travel, food, or scheduling; the router should prefer the branch whose entities match the user's current reference rather than the branch with the most generic semantic similarity.
+
+\subsection{Path Context and Fact Retrieval}
+
+After routing, the context builder walks from the selected root to the chosen parent. If the path fits the context budget, \method{} includes the raw turns. If it exceeds the budget, older nodes are compressed into summaries while the last raw tail remains intact. This makes the context branch-local rather than transcript-global.
+
+In parallel with path construction, \method{} retrieves facts from the long-term fact store. The fact retriever combines semantic FAISS search with entity overlap and caps the retrieved set. The generation prompt contains the system anchor, optional path history, supplemental evidence blocks, structured evidence, and retrieved facts. In the implementation, Chain-of-Note style instructions ask the model to reason over retrieved facts before producing a concise answer.
+
+This distinction between path context and retrieved facts is important for evaluation. A memory question may refer to a fact that was stated in a branch different from the current conversational path. If \method{} relied only on branch-local context, it could miss such facts. If it relied only on a global fact store, it could lose the pragmatic context that makes an answer appropriate. The implementation therefore gives the generator both kinds of evidence and logs which route and which fact ids were used.
+
+\subsection{Asynchronous Memory Updates}
+
+After answer generation, \method{} launches post-turn extraction tasks with \texttt{asyncio.gather}: node metadata extraction, path summary evolution, atomic fact mining, and optional artifact, event, and state extraction. The new node is then inserted into the forest, the keyword index and FAISS node index are updated, extracted facts are embedded and inserted into the fact store, and the active node pointer is advanced. This design reduces serial latency because the post-generation tasks run concurrently, and it gives every turn a durable structural footprint for later routing.
+
+The update step is deliberately after generation. The current answer cannot use facts mined from itself, which avoids a simple future-leakage bug in evaluation. In the benchmark adapter, each sample is evaluated with isolated memory state, so facts from one sample cannot carry into another. This isolation is necessary because \benchmark{} uses repeated value pools; without reset, a model could accidentally retrieve a correct-looking value from a previous synthetic user.
+
+\subsection{Structured Evidence Extensions}
+
+The companion repository also includes a query planner and deterministic event aggregator. The planner detects whether a query needs artifacts, events, state, preferences, counts, order, or latest-value reasoning. When possible, structured evidence blocks are computed outside the language model and injected into the prompt. These modules are not required by the benchmark harness, but they show how the forest memory can support more than free-form text retrieval.

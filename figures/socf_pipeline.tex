@@ -1,0 +1,26 @@
+\begin{figure*}[t]
+\centering
+\small
+\fbox{
+\begin{minipage}{0.94\textwidth}
+\centering
+\begin{tabularx}{\textwidth}{cXcXcX}
+\textbf{1. Parse} & Intent and keyword extraction &
+$\rightarrow$ &
+\textbf{2. Route} & FAISS recall, keyword hits, path-aware reranking &
+$\rightarrow$ \\
+\textbf{3. Context} & Root-to-parent path with compression &
+$\rightarrow$ &
+\textbf{4. Retrieve} & Atomic facts and structured evidence &
+$\rightarrow$ \\
+\textbf{5. Generate} & LLM answer from local path plus evidence &
+$\rightarrow$ &
+\textbf{6. Mine} & Async metadata, summaries, facts, events, state &
+$\rightarrow$ \\
+\textbf{7. Update} & Insert node, update indexes, commit facts & & & &
+\end{tabularx}
+\end{minipage}
+}
+\caption{\method{} per-turn pipeline. A user turn is routed into a conversation forest, answered with branch-local context and retrieved memory, and then written back through asynchronous extraction and indexing.}
+\label{fig:socf-pipeline}
+\end{figure*}

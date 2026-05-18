@@ -1,0 +1,13 @@
+\section{\benchmark{} Details}
+
+\paragraph{Dataclasses.}
+The benchmark schema defines \texttt{Sample}, \texttt{Message}, \texttt{GoldFact}, \texttt{Question}, \texttt{Answer}, and \texttt{Metadata}. A \texttt{Sample} is the unit written to JSONL. \texttt{Message} stores role and content. \texttt{GoldFact} records the fact id, key, value, turn index, prompt fragment, and answer type. \texttt{Question} links a question to supporting facts, answer type, dimension, and message index. \texttt{Answer} stores the expected answer string. \texttt{Metadata} records generation settings and QA style. In other words, these dataclasses make every benchmark example self-contained: the full conversation, the hidden gold memory, the questions, the answers, and the provenance are all stored together.
+
+\paragraph{Oracle.}
+The oracle baseline returns the \texttt{Answer} objects directly. It is not a model. Its role is to test whether generation, serialization, parsing, and scoring are coherent. In a valid dataset, oracle accuracy should be 100\%.
+
+\paragraph{Interleaved runner.}
+For \textsc{interleaved-qa}, questions are user messages inside the conversation. The runner maintains a growing history. When it reaches a question message, it calls the model, extracts the answer for that question id, appends the assistant answer to history, and then continues. This is the ``one question, one answer, keep going'' protocol discussed in the project notes.
+
+\paragraph{Reproduction commands.}
+Datasets are generated with \texttt{python -m ulm\_benchmark.cli generate}. Built-in baselines use \texttt{evaluate}. OpenAI-compatible endpoints use \texttt{evaluate-api}. Unit tests cover generation, scoring, harness reports, and interleaved runner behavior.

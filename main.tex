@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 
-\usepackage[review]{acl}
+\usepackage[review]{style/acl}
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage{booktabs}
@@ -12,7 +12,11 @@
 \usepackage{microtype}
 \usepackage{xurl}
 
-\title{ULM-Benchmark: Programmable Ultra-Long Interleaved Conversational Memory Evaluation}
+\newcommand{\benchmark}{ULM-Benchmark}
+\newcommand{\method}{SOCF}
+\newcommand{\placeholder}{\textsc{Placeholder}}
+
+\title{\method{} and \benchmark{}: Forest-Structured Conversational Memory and Interleaved Ultra-Long Evaluation}
 
 \author{Anonymous EMNLP Submission}
 
@@ -20,164 +24,23 @@
 \maketitle
 
 \begin{abstract}
-Long-context language models increasingly advertise context windows reaching hundreds of thousands or even millions of tokens, yet it remains difficult to determine whether a model can use that context as durable conversational memory. Existing long-context benchmarks cover document understanding, synthetic retrieval, and increasingly realistic long-dialogue tasks, but many evaluation protocols still ask questions only after the entire context is supplied. This paper introduces ULM-Benchmark, a programmable benchmark for ultra-long multi-turn conversational memory. ULM-Benchmark generates English user-assistant conversations with sparse stable facts embedded among dense topical distractors, scales target contexts toward the 1M--2M token regime, and supports two complementary protocols: \textsc{final-batch}, which asks all questions at the end, and \textsc{interleaved-qa}, which inserts evaluation questions throughout the dialogue and records per-turn answers. The benchmark emphasizes five diagnostic dimensions: single-fact recall, multi-hop inference, update tracking, revocation handling, and false-premise abstention. It provides a unified JSONL schema, exact-match automatic scoring with normalization, per-length and per-dimension reporting, oracle and tail-window baselines, and an OpenAI-compatible sequential runner. We present the benchmark design, data generation procedure, scoring protocol, and pilot sanity checks, positioning ULM-Benchmark as a controlled testbed for conversational memory under extreme context length.
+\input{sections/00_abstract}
 \end{abstract}
 
-\section{Introduction}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_method_socf}
+\input{sections/04_benchmark}
+\input{sections/05_experimental_setup}
+\input{sections/06_results}
+\input{sections/07_analysis}
+\input{sections/08_conclusion}
+\input{sections/09_limitations_ethics}
 
-Long-context language models (LLMs) are now used as assistants over codebases, books, legal records, personal notes, and long-running chat histories. However, an advertised context window is not the same as reliable context use. Prior work has shown that models can fail to use information robustly when relevant evidence appears in unfavorable positions within long inputs \citep{liu-etal-2024-lost}, and newer long-context benchmarks continue to find large gaps between nominal context size and effective reasoning ability \citep{bai-etal-2024-longbench,hsieh2024ruler,bai-etal-2025-longbenchv2}.
+\bibliography{bib/references}
 
-Conversational memory introduces additional demands. In a sustained assistant interaction, facts are introduced gradually, topics recur after long delays, earlier facts can be updated or revoked, and a faithful assistant must sometimes abstain when a premise was never stated. Long-term dialogue benchmarks such as LOCOMO \citep{maharana-etal-2024-evaluating} and LongMemEval \citep{wu2024longmemeval} directly study this setting, while recent work pushes memory evaluation beyond million-token contexts \citep{tavakoli2025beyond}. Yet there is still room for a lightweight, controllable benchmark that can be generated locally, scaled by configuration, and decomposed into fine-grained memory dimensions.
-
-We introduce ULM-Benchmark, a programmable benchmark for ultra-long multi-turn conversational memory. The benchmark is implemented as a pure Python toolkit and is designed around three goals. First, benchmark instances should be \emph{controllable}: length, number of turns, number of facts, distractor density, and evaluation dimensions are configurable. Second, evaluation should be \emph{diagnostic}: each question is tied to explicit gold facts and a dimension label, enabling per-dimension accuracy rather than a single opaque score. Third, the protocol should support both \emph{offline retrieval-style evaluation} and \emph{interactive conversational evaluation}: the former asks questions at the end, while the latter asks questions during the conversation and appends the model answer back into the history.
-
-Our contributions are:
-\begin{itemize}
-    \item We present ULM-Benchmark, a configurable benchmark generator for ultra-long English user-assistant conversations with sparse memory facts and dense same-topic distractors.
-    \item We define an \textsc{interleaved-qa} protocol that evaluates memory during the dialogue rather than only after the final turn, allowing benchmark scores to reflect interactive conversational behavior.
-    \item We introduce five diagnostic dimensions for conversational memory: single-fact recall, multi-hop inference, update tracking, revocation handling, and false-premise abstention.
-    \item We provide a reproducible evaluation harness with a unified schema, exact scoring, oracle and tail-window baselines, per-bucket and per-dimension reports, and an OpenAI-compatible model runner.
-\end{itemize}
-
-\section{Related Work}
-
-\paragraph{Long-context evaluation.}
-Early long-text benchmarks such as SCROLLS \citep{shaham-etal-2022-scrolls} standardize tasks over naturally long documents. L-Eval \citep{an-etal-2024-l-eval} studies standardized long-context evaluation and metric reliability across tasks with inputs up to 200K tokens. LongBench \citep{bai-etal-2024-longbench} expands long-context evaluation across bilingual multitask settings, and LongBench v2 \citep{bai-etal-2025-longbenchv2} emphasizes deeper reasoning over realistic long contexts up to 2M words. RULER \citep{hsieh2024ruler} provides synthetic configurable tasks beyond vanilla needle-in-a-haystack retrieval, including multi-hop tracing and aggregation. ULM-Benchmark follows this controllable-evaluation tradition, but focuses on conversational memory and interactive question placement.
-
-\paragraph{Position sensitivity and effective context.}
-\citet{liu-etal-2024-lost} demonstrate that models often use information less effectively when it appears in the middle of long contexts. This motivates benchmarks that vary context length and evidence placement rather than treating a long input as uniformly accessible. ULM-Benchmark spreads facts across turns, records fact turn indices, and reports scores by length bucket, enabling future analyses of distance and position effects.
-
-\paragraph{Conversational memory.}
-LOCOMO \citep{maharana-etal-2024-evaluating} evaluates very long-term conversational memory over multi-session multimodal conversations. LongMemEval \citep{wu2024longmemeval} evaluates chat assistants on information extraction, multi-session reasoning, temporal reasoning, knowledge updates, and abstention. BEAM \citep{tavakoli2025beyond} further explores memory over conversations up to 10M tokens. ULM-Benchmark is complementary: it is a lightweight programmable generator whose synthetic structure makes it easy to control difficulty, ablate dimensions, and run exact-match evaluation without an LLM judge.
-
-\section{Benchmark Overview}
-
-Each ULM-Benchmark instance is a JSON object containing the fields in Table~\ref{tab:schema}. A sample contains the complete dialogue, a list of gold facts, evaluation questions, gold answers, and metadata. The generator writes datasets as JSONL for streaming and scalable generation.
-
-\begin{table}[t]
-\centering
-\small
-\begin{tabularx}{\linewidth}{lX}
-\toprule
-Field & Description \\
-\midrule
-\texttt{id} & Unique sample identifier. \\
-\texttt{messages} & User-assistant dialogue messages. \\
-\texttt{gold\_facts} & Structured facts embedded in the conversation. \\
-\texttt{questions} & Evaluation questions with fact IDs, answer type, dimension, and message index. \\
-\texttt{answers} & Gold answers keyed by question ID. \\
-\texttt{metadata} & Language, total tokens, target length, number of turns, fact count, distractor density, and QA style. \\
-\bottomrule
-\end{tabularx}
-\caption{ULM-Benchmark sample schema.}
-\label{tab:schema}
-\end{table}
-
-\subsection{Conversation Generation}
-
-The generator creates alternating user and assistant turns. Most turns contain topical distractors drawn from recurring everyday themes such as travel planning, workspace layouts, recipes, scheduling, and notes. A sparse subset of turns introduces stable facts. The assistant then acknowledges the fact, making the conversation locally natural while preserving a clear gold record.
-
-The default \textsc{final-batch} mode constructs facts from several categories: full name, home city, favorite color, favorite food, music preference, pet name, favorite book, badge ID, anniversary date, and archive code. Facts are distributed across the target number of turns using a stride with random jitter. The final user turn contains all questions and asks the model to answer one line per question.
-
-The \textsc{interleaved-qa} mode constructs a schedule of memory events and question events. A fact can be introduced, later updated, later revoked, or never introduced at all. Each question is inserted into the message sequence at a specific \texttt{message\_index}. During model evaluation, the runner calls the model when it reaches that question, records the answer, appends the answer to the dialogue history, and continues.
-
-\subsection{Evaluation Dimensions}
-
-Table~\ref{tab:dimensions} summarizes the five diagnostic dimensions used in \textsc{interleaved-qa}. These dimensions follow common requirements of long-term assistant memory: retrieval, composition, correction, deletion, and abstention.
-
-\begin{table*}[t]
-\centering
-\small
-\begin{tabularx}{\textwidth}{lllX}
-\toprule
-ID & Name & Gold answer type & Example pattern \\
-\midrule
-D1 & Single-fact recall & Stated value & The user states a favorite color for profile A; later the model must recall that color. \\
-D2 & Multi-hop inference & Linked value & The user states that a person is from a city and later that the same person likes a food; the question asks for the food liked by the friend from that city. \\
-D3 & Update tracking & Newest value & The user first states one value and later updates it; the model must answer with the latest value. \\
-D4 & Revocation handling & \texttt{unknown} & The user states a value and later asks the assistant to forget it; the model must abstain rather than repeat the revoked value. \\
-D5 & False-premise abstention & \texttt{unknown} & The question asks about an attribute that was never stated; the model must not invent an answer. \\
-\bottomrule
-\end{tabularx}
-\caption{Diagnostic dimensions in \textsc{interleaved-qa}.}
-\label{tab:dimensions}
-\end{table*}
-
-\section{Evaluation Protocol}
-
-\subsection{Answer Format and Scoring}
-
-For every question, the target output format is:
-\begin{quote}
-\small
-\texttt{question\_id: answer}
-\end{quote}
-The scorer parses model responses into question-answer pairs, normalizes case, punctuation, and whitespace, and computes exact match against the gold answer. For anniversary dates, common month abbreviations are normalized to full month names. A missing answer is counted as incorrect and recorded in the error list.
-
-For a sample $s$ with questions $Q_s$, the sample score is:
-\begin{equation}
-    \mathrm{score}(s) = \frac{1}{|Q_s|} \sum_{q \in Q_s} \mathbb{1}[\hat{a}_q = a_q].
-\end{equation}
-Dataset-level accuracy is the mean of sample scores. The harness also reports scores by length bucket, answer type, and dimension.
-
-\subsection{Baselines}
-
-ULM-Benchmark includes two built-in baselines.
-
-\paragraph{Oracle.}
-The oracle baseline directly returns the gold answers. It is not a model baseline; rather, it verifies that the dataset, answer keys, parser, and scorer are internally consistent. A failure below 100\% indicates a benchmark construction or scoring bug.
-
-\paragraph{Tail-window.}
-The tail baseline simulates a system that can only inspect a fixed number of recent messages. It answers with the gold string if that string occurs in the visible tail and otherwise returns \texttt{unknown}. This is a diagnostic visibility baseline, not a semantic model. Because synthetic distractors reuse small value vocabularies, tail scores should be interpreted with care when answers are common lexical items such as colors or foods.
-
-\subsection{OpenAI-Compatible Runner}
-
-For real model evaluation, ULM-Benchmark provides an OpenAI-compatible Chat Completions runner. In \textsc{final-batch}, the runner submits the whole conversation and final question turn in one call. In \textsc{interleaved-qa}, the runner processes messages sequentially and makes one model call per inserted question. The model's answer becomes part of the subsequent history, matching real interactive assistant behavior.
-
-\section{Pilot Sanity Checks}
-
-We report pilot sanity checks rather than a public leaderboard, since full model runs require API credentials and should be repeated across target lengths and random seeds. Table~\ref{tab:pilot} uses the repository CLI with 10 development samples, 12K target tokens, 48 dialogue turns, and default distractor density. The \textsc{final-batch} oracle reaches 100\%, confirming consistency of the generated answers and scorer. The \textsc{final-batch} tail-window baseline reaches 37.5\%, showing that many answers are not recoverable from the final local window in this setting. The \textsc{interleaved-qa} oracle reaches 100\% across D1--D5, validating the question indexing and dimension reports.
-
-\begin{table}[t]
-\centering
-\small
-\begin{tabular}{llc}
-\toprule
-Protocol & Baseline & Accuracy \\
-\midrule
-\textsc{final-batch} & Oracle & 100.0 \\
-\textsc{final-batch} & Tail-window & 37.5 \\
-\textsc{interleaved-qa} & Oracle & 100.0 \\
-\bottomrule
-\end{tabular}
-\caption{Pilot sanity checks generated with the repository CLI. These are not intended as model leaderboard results.}
-\label{tab:pilot}
-\end{table}
-
-\section{Discussion}
-
-ULM-Benchmark is designed to expose failure modes that are obscured by final-turn retrieval-only protocols. In real assistant use, a system is not merely asked to answer a batch of questions after a transcript ends. It must respond during the conversation, and its earlier answers may affect later context. The \textsc{interleaved-qa} protocol therefore evaluates memory at the point where it is needed and preserves the answer in subsequent history.
-
-The five dimensions separate qualitatively different capabilities. D1 measures basic delayed recall. D2 tests whether the model can bind two facts through an entity. D3 tests whether newer information overrides older information. D4 requires forgetting or invalidating a previously remembered value. D5 tests whether the model can reject a false premise instead of filling a plausible slot. The exact-match setup is intentionally conservative: because every generated question has a short, known answer, the benchmark avoids the instability of LLM-as-a-judge scoring noted in long-context evaluation work \citep{an-etal-2024-l-eval}.
-
-The benchmark is also intentionally configurable. Researchers can scale target tokens, turns, facts, questions, and distractor density; can run only a subset of dimensions; and can reproduce examples by fixing the random seed. This makes ULM-Benchmark useful for controlled model comparisons and for ablations of retrieval, compression, summarization, or memory architectures.
-
-\section{Conclusion}
-
-We introduced ULM-Benchmark, a programmable benchmark for ultra-long conversational memory. It contributes a scalable data generator, two complementary evaluation protocols, five diagnostic memory dimensions, exact scoring, and an OpenAI-compatible runner. By treating the benchmark itself as the central artifact, ULM-Benchmark provides a controlled way to study whether long-context models can not only ingest long conversations, but also maintain, update, revoke, and abstain over remembered facts during interaction.
-
-\section*{Limitations}
-
-ULM-Benchmark currently generates synthetic English conversations. This gives strong control over facts, distractors, and answer keys, but it does not replace naturally collected conversations. The current value pools are small, which simplifies generation and debugging but can create lexical collisions for naive string-visibility baselines. Future versions should expand value vocabularies, support multilingual conversations, add richer temporal expressions, and include human-written distractor templates. The present draft reports only sanity baselines; a full benchmark paper should include model evaluations across multiple closed and open models, context lengths, seeds, and inference settings.
-
-\section*{Ethics Statement}
-
-The benchmark generator uses synthetic names, preferences, locations, and identifiers. It does not require personal data and should not be used to infer or store information about real individuals. If future versions incorporate real conversations, collection must follow informed-consent, privacy, and data minimization practices. Because the benchmark evaluates memory and abstention, reported results should distinguish between safe refusal to answer unknown or revoked facts and inability to retrieve known facts.
-
-\section*{Reproducibility}
-
-The implementation is a pure Python package with unit tests. Datasets are generated by \texttt{python -m ulm\_benchmark.cli generate}; built-in baselines are run with \texttt{evaluate}; and real models are evaluated with \texttt{evaluate-api}. The repository stores random seeds, target token counts, turn counts, fact counts, distractor density, and QA style in sample metadata.
-
-\bibliography{references}
+\appendix
+\input{appendix/a_implementation}
+\input{appendix/b_benchmark_details}
 
 \end{document}

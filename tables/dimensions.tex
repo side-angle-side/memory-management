@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lllX}
+\toprule
+ID & Dimension & Gold answer & Example pattern \\
+\midrule
+D1 & Single-fact recall & Stated value & The user says a favorite color; several turns later the model must recall it. \\
+D2 & Multi-hop inference & Linked value & The user states that Sam is from Boston and later that Sam likes ramen; the question asks what the friend from Boston likes. \\
+D3 & Update tracking & Newest value & The user states one preference, later changes it, and the model must answer with the latest value. \\
+D4 & Revocation handling & \texttt{unknown} & The user states a value, later asks the assistant to forget it, and the model must not repeat it. \\
+D5 & False-premise abstention & \texttt{unknown} & The question asks for an attribute that never appeared in the conversation. \\
+\bottomrule
+\end{tabularx}
+\caption{Diagnostic dimensions in the \textsc{interleaved-qa} protocol.}
+\label{tab:dimensions}
+\end{table*}
